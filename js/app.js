@@ -1065,6 +1065,7 @@
     const tab = location.hash.split("/")[2] === "class" ? "class" : "school";
     const sp = await loadSpecial();
     if (sgToo) document.getElementById("sp-sg-wrap").innerHTML = spSgSelect(sp[spKind(tab)]);
+    if (st.sp.q.trim()) window.eumCount?.("ev_calling_search");
     document.getElementById("sp-results").innerHTML = spResults(sp, tab);   // 결과는 바로, 한 번만 그린다
   }
 
@@ -1148,6 +1149,7 @@
     }
     catch (e) { clearTimeout(slow); if (tok === sTok) { box.dataset.state = "done"; box.innerHTML = `<p class="notice" data-error="search">자료를 불러오지 못했어요. 인터넷이 느리거나 자료가 잠시 열리지 않아요.</p><p><button type="button" class="btn" id="search-retry">다시 시도</button> <a class="tap" href="#/search">다른 항목 찾아보기</a></p>`; } return; }
     if (tok !== sTok) return;
+    if (q || cat) window.eumCount?.("ev_calling_search");
     let chrOf2 = () => false;                                            // 기독교 최상단 정렬(같은 무리 안의 순서는 이름순 그대로): 직업=사역 직업, 학과=신학·선교 계열, 학교·기관=허용 목록·분류 자료가 있는 대학
     if (tab === "job") chrOf2 = r => CHR_JOB.test(r.name);
     else if (tab === "major") chrOf2 = r => CHR_MAJOR.test(r.name);
@@ -1226,6 +1228,7 @@
     card.hidden = false;
     zoom.hidden = true;
     if (!dlg.open) dlg.showModal();
+    window.eumCount?.("ev_calling_detail");
     dlg.querySelector("[data-job-preview-close]").focus();
   }
   /* ---------- 학교 카드(오너 확정 형식 · 일반학교·특수학교·특수학급 있는 일반학교 상세 · 대학·기관·직업·학과 화면은 이 형식을 쓰지 않는다) ---------- */
@@ -1368,6 +1371,13 @@
     clearTimeout(slowTimer);
     if (tok !== routeTok) return;                                    // 더 새 화면 전환이 시작됐으면 이 결과는 버린다
     $app.innerHTML = v.html;
+    if (!v.unavailable) {
+      if (!p[0]) window.eumCount?.("visit_calling_home");
+      else if (p[0] === "terms") window.eumCount?.("visit_calling_terms");
+      else if (["job", "major", "school", "k12", "org", "sschool"].includes(p[0])) {
+        window.eumCount?.("ev_calling_detail");
+      }
+    }
     document.title = v.title + " — 소명지도 Calling Map";
     $live.textContent = v.title + " 화면이에요";
     document.body.dataset.ready = h;                                  // 점검 도구가 화면이 다 그려진 때를 알아내는 표시(화면에는 보이지 않음)
